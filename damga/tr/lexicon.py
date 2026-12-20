@@ -21,6 +21,15 @@ YEAR_WORDS = ["yılında", "yılı", "yılının", "yılından", "yılına", "y�
               "yılındaki", "yılıyla", "yılları", "yıllarında", "yıllarda", "yıllarından", "yıllarına", "yıllara",
               "yıllarındaki", "yıllarının"]
 
+# How a capital letter is read in an address (``No: 97/D``, ``C Blok``):
+# the Turkish alphabet names, with the everyday *ka* for K; Q, W and X are foreign letters.
+LETTER_NAMES: dict[str, str] = {
+    "A": "a", "B": "be", "C": "ce", "Ç": "çe", "D": "de", "E": "e", "F": "fe", "G": "ge", "Ğ": "yumuşak ge", "H": "he",
+    "I": "ı", "İ": "i", "J": "je", "K": "ka", "L": "le", "M": "me", "N": "ne", "O": "o", "Ö": "ö", "P": "pe", "R": "re",
+    "S": "se", "Ş": "şe", "T": "te", "U": "u", "Ü": "ü", "V": "ve", "Y": "ye", "Z": "ze", "Q": "kü", "W": "çift ve",
+    "X": "iks",
+}
+
 CURRENCY_WORDS = ["lira", "kuruş", "dolar", "euro", "avro", "sterlin", "sent"]
 SEPARATOR_WORDS = ["nokta", "et", "at", "alt", "çizgi", "tire", "www", "dot", "dat"]
 UNIT_WORDS = ["kilometre", "metre", "kilo", "kilogram", "gram", "litre", "derece"]

@@ -14,7 +14,7 @@ def _suffixes(word: str) -> list[str]:
     a = "a" if last_v in _BACK else "e"
     i = {"a": "ı", "ı": "ı", "o": "u", "u": "u", "e": "i", "i": "i", "ö": "ü", "ü": "ü"}[last_v]
     d = "t" if word[-1] in _HARD else "d"
-    return [f"{d}{a}", f"{d}{a}n", f"{a}", f"{i}", f"{i}n", f"{i}nd{a}", f"{i}n{a}", f"{i}nd{a}n", f"l{a}", f"{i}nd{a}ki"]
+    return [f"{d}{a}", f"{d}{a}n", f"{d}{a}ki", f"{a}", f"{i}", f"{i}n", f"{i}nd{a}", f"{i}n{a}", f"{i}nd{a}n", f"l{a}", f"{i}nd{a}ki"]
 
 class DateReader(Rule):
     name = "date"

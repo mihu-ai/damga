@@ -88,5 +88,18 @@ class TimeReader(Rule):
             pynutil.insert('hours="') + wh + pynutil.insert('"') + pynutil.delete(pynini.union(".", ":")) + pynutil.insert(' minutes="') + wm + pynutil.insert('"') + suffix,
             pynutil.insert('hours="') + wh + pynutil.insert('"') + pynutil.delete(" buçuk") + pynutil.insert(' minutes="30"') + suffix,
         )
-        graph = pynini.union(keyword + self.wrap(pynini.union(plain, written)), self.wrap(pynini.union(gece_graph, kala_graph)))
+        # Without *saat* an hour and a minute are a time only with a locative or ablative on the minute
+        # (``on on beşte`` → ``10:15'te``, ``dokuz sıfır beşten``): what TN makes of ``10.15'te``.  The minute has
+        # two digits (``iki beşte`` stays numbers) and a dative is left out (``bir elliye aldım`` is a price).
+        case = pynini.union(*[c + v for c in ("d", "t") for v in ("a", "e", "an", "en", "aki", "eki")])
+        case_suffix = pynutil.insert(' suffix="') + case + pynutil.insert('"')
+        m_two_any = pynutil.insert(' minutes="') + pynini.union(minute_two, zero_minute) + pynutil.insert('"')
+        bare = pynini.union(h + drop_space + m_two_any, h_tens + drop_space + m_two_any) + case_suffix
+        # Two hours with minutes in an ``ile … arasında`` range are times too, as TN reads ``08:50 ile 09:20 arasında``
+        # (*sekiz elli ile dokuz yirmi arasında*); hours alone stay numbers (``on beş ile yirmi arasında``).
+        hm = self.wrap(pynini.union(h + drop_space + m_two_any, h_tens + drop_space + m_two_any))
+        span = (hm + pynini.cross(" ile ", ' word="ile" ') + hm + pynini.cross(" ", ' word="')
+                + pynini.union("arasında", "arası") + pynutil.insert('"'))
+        graph = pynini.union(keyword + self.wrap(pynini.union(plain, written)), self.wrap(pynini.union(gece_graph, kala_graph)),
+                             self.wrap(bare), span)
         return graph.optimize()

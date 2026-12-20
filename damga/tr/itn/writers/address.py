@@ -16,4 +16,4 @@ class AddressWriter(Rule):
         fields = [pynutil.delete(f'{k}="') + pynutil.insert(f"{v}: ") + value + pynutil.delete('"') for k, v in LABELS.items()]
         fields.append(pynutil.delete('street="') + value + pynutil.delete('"'))
         field = pynini.union(*fields)
-        return self.unwrap(field + pynini.closure(pynini.accep(" ") + field, 0, 4))
+        return self.unwrap(field + pynini.closure(pynini.closure(pynini.accep(","), 0, 1) + pynini.accep(" ") + field, 0, 4))

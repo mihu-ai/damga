@@ -100,7 +100,7 @@ Seçenekler (hepsi anahtar kelime argümanı, hepsi isteğe bağlı):
 | `custom_vocab={"e te es tur": "ETS Tur"}` | kendi sözlü → yazılı terimleriniz (her tablodan önce gelir) |
 | `cache_dir=...` / `use_cache=False` | derlenmiş gramer (FAR) önbelleği; varsayılan `~/.cache/damga`, `DAMGA_CACHE_DIR` ile değişir |
 | `group_thousands=False` | `25.600` yerine `25600` |
-| `group_four_digits=False` | ITN: dört basamaklı sayılarda binlik noktası yok (`2024 seçimleri`, `1500 kişi`); beş ve daha fazla basamak noktalı kalır (pynini gerekir) |
+| `group_four_digits=True \| False` | ITN: dört basamaklı her sayıda binlik noktası (`1.500 kişi`) ya da hiçbirinde (`1500 TL`); varsayılan olarak yalnız beş ve daha fazla basamak noktalıdır (`1500 kişi`, `12.500`), para tutarları hariç (`2.145 TL`) (pynini gerekir) |
 | `scale_words=True` | ITN: yuvarlak milyon ve üstü ölçek kelimesiyle yazılır (`beş milyon` → `5 milyon`, `elli altı milyar` → `56 milyar`), `5.000.000` yerine (pynini gerekir) |
 | `preserve_case=False` | dokunulmayan kelimelerde tanıyıcının büyük/küçük harfini koruma (gramerin kendi yazımı — markalar — kalır) |
 | `diagnostics=True` | `normalize_with_details()` ara kaydı (record) saklar |

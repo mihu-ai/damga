@@ -12,9 +12,13 @@ class SentenceWriter(Rule):
     kind = "write"
 
     def build(self, categories, variants: bool = False, group_thousands: bool = True,
-                 group_four_digits: bool = True, scale_words: bool = False):
+                 group_four_digits: bool | None = None, scale_words: bool = False):
+        """``group_four_digits``: ``None`` (the default) writes four-digit amounts of money with a thousands point
+        (``2.145 TL``, as invoices and banks do) and every other four-digit number without one (``1904 kişi``, TDK);
+        ``True`` / ``False`` put / leave out the point in every four-digit number."""
         cats = set(categories)
-        style = {"group_four_digits": group_four_digits, "scale_words": scale_words}
+        style = {"group_four_digits": bool(group_four_digits), "scale_words": scale_words}
+        money_style = {"group_four_digits": group_four_digits is not False, "scale_words": scale_words}
         cardinal = CardinalWriter(variants, group=group_thousands, **style)
         branches = [cardinal.fst, WordWriter(variants).fst]
         if "ordinal" in cats:
@@ -25,7 +29,7 @@ class SentenceWriter(Rule):
             branches.append(DecimalWriter(variants, **style).fst)
         if "money" in cats:
             from .money import MoneyWriter
-            branches.append(MoneyWriter(variants, **style).fst)
+            branches.append(MoneyWriter(variants, **money_style).fst)
         if "percent" in cats:
             from .percent import PercentWriter
             branches.append(PercentWriter(variants, **style).fst)

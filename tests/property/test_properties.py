@@ -10,7 +10,8 @@ itn = InverseNormalizer(use_cache=False)
 tn = TextNormalizer(use_cache=False)
 
 def grouped(n: int) -> str:
-    return f"{n:,}".replace(",", ".")
+    """The written form: a thousands point from five digits on (``1904``, ``12.500``)."""
+    return f"{n:,}".replace(",", ".") if n >= 10_000 else str(n)
 
 @settings(max_examples=300, deadline=None)
 @given(st.integers(min_value=0, max_value=999_999_999_999))

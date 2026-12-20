@@ -4,7 +4,7 @@ yirmi beş bin altı yüz	25.600
 yirmi beş bin	25.000
 yüz yirmi beş	125
 sıfır	0
-bin dokuz yüz doksan	1.990
+bin dokuz yüz doksan	1990
 eksi on iki	-12
 toplam yirmi beş bin altı yüz adet var	toplam 25.600 adet var
 bir şey söyleyeceğim	bir şey söyleyeceğim
@@ -20,7 +20,7 @@ yüzüncü yıl	100. yıl
 sıfır virgül sıfır beş	0,05
 iki buçuk	2,5
 eksi iki virgül beş	-2,5
-bin iki yüz virgül beş	1.200,5
+bin iki yüz virgül beş	1200,5
 # --- money
 yüz elli türk lirası	150 TL
 yüz elli lira	150 TL
@@ -213,19 +213,19 @@ beş yüz kırk üç lira, beş yüz elli lira	543 TL, 550 TL
 # --- cardinal
 on bir	11
 yüz bir	101
-bin bir	1.001
-iki bin	2.000
+bin bir	1001
+iki bin	2000
 üç yüz kırk beş bin altı yüz yetmiş sekiz	345.678
 bir milyar	1.000.000.000
 iki milyon üç yüz bin	2.300.000
-bin yüz	1.100
+bin yüz	1100
 dokuz yüz doksan dokuz	999
 on bin	10.000
 yüz bin	100.000
 elli	50
 yetmiş dokuz	79
 seksen üç adet	83 adet
-bin beş yüz kişi geldi	1.500 kişi geldi
+bin beş yüz kişi geldi	1500 kişi geldi
 iki yüz kişilik salon	200 kişilik salon
 beş kişi	5 kişi
 üç gün sonra	3 gün sonra
@@ -306,7 +306,7 @@ beş gigabayt	5 GB
 bir terabayt	1 TB
 yüz elli beygir gücü	150 HP
 altmış kilometre hız	60 km hız
-iki bin metre	2.000 m
+iki bin metre	2000 m
 # --- time
 saat sekiz	saat 8
 saat on iki	saat 12
@@ -450,9 +450,9 @@ yirmi beş metrekare daire	25 m² daire
 iki yüz metre ileride	200 m ileride
 üç milyon beş yüz bin	3.500.000
 yüz yirmi üç milyon	123.000.000
-bin dokuz yüz doksan dokuz	1.999
-iki bin yirmi altı	2.026
-iki bin dokuz yüz elli	2.950
+bin dokuz yüz doksan dokuz	1999
+iki bin yirmi altı	2026
+iki bin dokuz yüz elli	2950
 # --- time
 saat sekiz buçuk	saat 08:30
 saat on dört buçuk	saat 14:30
@@ -581,7 +581,7 @@ pe ka numarası	PK numarası
 # --- ASCII-folded recognizer output (diacritics dropped): repaired before the grammars run
 yuz elli lira	150 TL
 uc yuz kirk bes	345
-dort bin bes yuz	4.500
+dort bin bes yuz	4500
 sifir bes yuz otuz iki yuz yirmi uc kirk bes altmis yedi	0532 123 45 67
 yirmi bes bin alti yuz	25.600
 dokuz yuz doksan dokuz	999
@@ -597,7 +597,7 @@ altmiş	60
 Yuz Elli Lira	150 TL
 dort yuz	400
 yuz elli turk lirasi	150 TL
-bin dokuz yuz kirk bes	1.945
+bin dokuz yuz kirk bes	1945
 uc yuz kisi	300 kisi
 on iki mart iki bin yirmi alti	12 Mart 2026
 otuz agustos	30 Ağustos
@@ -622,11 +622,11 @@ ondört	14
 onsekiz	18
 yirmiüç	23
 otuzbir	31
-bindokuzyüz	1.900
+bindokuzyüz	1900
 saat onbeş otuz	saat 15:30
 yüzde yirmibeş	%25
 onbeşinci	15.
-ikibinyirmialtı	2.026
+ikibinyirmialtı	2026
 yirmibeşbin altıyüz	25.600
 beşyüz lira	500 TL
 # --- ordinary words made of number-word pieces stay untouched
@@ -813,10 +813,30 @@ yedi iklim dört bucaktan	yedi iklim dört bucaktan
 # idioms: the same number words still convert when they are quantities
 üç beş	3 5
 beş kuruş	0,05 TL
-bin bir	1.001
+bin bir	1001
 bin bir lira	1.001 TL
-bin bir kişi	1.001 kişi
+bin bir kişi	1001 kişi
 üç bin beş yüz lira	3.500 TL
 saat üç beş	saat 03:05
 saat üç beş geçiyor	saat 03:05 geçiyor
 sıfır beş üç beş üç beş iki iki üç üç	0 5 3 5 3 5 2 2 3 3
+# --- four digits: no point (TDK) except money; case endings; address slashes
+iki bin yüz kırk beş lira	2.145 TL
+on iki bin beş yüz kişi	12.500 kişi
+on iki ekim de saat on dört otuzda	12 Ekim'de saat 14:30'da
+on beş ekim den	15 Ekim'den
+üç ağustos da	3 Ağustos'ta
+yetmiş beş türk lirasına	75 TL'ye
+yüz doksan dokuz lira doksan dokuz kuruşa	199,99 TL'ye
+iki bin dört yüz elli liraya otuz kuruş	2.450 liraya 30 kuruş
+otuz dört virgül 20	34,20
+numara on iki taksim dört	No: 12/4
+atatürk caddesi numara kırk beş taksim altı	atatürk caddesi No: 45/6
+atatürk caddesi numara on yedide	atatürk caddesi No: 17'de
+barbaros bulvarı numara doksan yedi bölü de	barbaros bulvarı No: 97/D
+Üsküdar taksim İstanbul	Üsküdar taksim İstanbul
+masa numarası yirmi yedi	masa numarası 27
+on on beşte	10:15'te
+sekiz elli ile dokuz yirmi arasında	08:50 ile 09:20 arasında
+eşimin numarası sıfır beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi ona da yaz	eşimin numarası 0532 123 45 67 ona da yaz
+Kürüş Mahallesi	Kürüş Mahallesi

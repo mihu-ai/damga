@@ -19,6 +19,31 @@ TENS: list[tuple[str, str]] = [("venti", "2"), ("trenta", "3"), ("quaranta", "4"
 ZERO = "zero"
 QUANTITY_WORDS = ["milione", "milioni", "miliardo", "miliardi"]
 
+_UNIT = dict((d, w) for w, d in UNITS)
+_TEEN = dict((d, w) for w, d in TEENS)
+_TENS = dict((d, w) for w, d in TENS)
+
+
+def say_below_thousand(n: int) -> str:
+    """1..999 as one word, without the accent on a final tre (added by ``ACCENT``)."""
+    if n < 10:
+        return _UNIT[str(n)]
+    if n < 20:
+        return _TEEN[str(n)]
+    if n < 100:
+        tens, unit = divmod(n, 10)
+        word = _TENS[str(tens)]
+        if unit == 0:
+            return word
+        u = _UNIT[str(unit)]
+        return (word[:-1] if u[0] in "uo" else word) + u
+    hundreds, rest = divmod(n, 100)
+    head = "cento" if hundreds == 1 else _UNIT[str(hundreds)] + "cento"
+    if rest == 8:                       # centotto, but centoottanta
+        return head[:-1] + "otto"
+    return head + (say_below_thousand(rest) if rest else "")
+
+
 ORDINAL_UNITS: list[tuple[str, str]] = [("primo", "1"), ("secondo", "2"), ("terzo", "3"), ("quarto", "4"),
                                         ("quinto", "5"), ("sesto", "6"), ("settimo", "7"), ("ottavo", "8"),
                                         ("nono", "9"), ("decimo", "10")]

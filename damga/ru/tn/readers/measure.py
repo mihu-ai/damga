@@ -34,7 +34,8 @@ UNITS: dict[str, tuple[Noun, str | None]] = {
     "га": (NOUNS["гектар"], None), "км²": _phrase("квадратный", NOUNS["километр"]),
     "км2": _phrase("квадратный", NOUNS["километр"]), "м²": _phrase("квадратный", NOUNS["метр"]),
     "м2": _phrase("квадратный", NOUNS["метр"]), "м³": _phrase("кубический", NOUNS["метр"]),
-    "м3": _phrase("кубический", NOUNS["метр"]), "км/ч": (_suffixed(NOUNS["километр"], " в час"), None),
+    "м3": _phrase("кубический", NOUNS["метр"]), "кв. м": _phrase("квадратный", NOUNS["метр"]),
+    "кв.м": _phrase("квадратный", NOUNS["метр"]), "кв. км": _phrase("квадратный", NOUNS["километр"]), "км/ч": (_suffixed(NOUNS["километр"], " в час"), None),
     "м/с": (_suffixed(NOUNS["метр"], " в секунду"), None),
     "°C": (_suffixed(NOUNS["градус"], " Цельсия"), None), "°С": (_suffixed(NOUNS["градус"], " Цельсия"), None),
     "°": (NOUNS["градус"], None), "кВт": (NOUNS["киловатт"], None), "МВт": (NOUNS["мегаватт"], None),
@@ -47,7 +48,7 @@ UNITS: dict[str, tuple[Noun, str | None]] = {
     "£": (NOUNS["фунт"], None), "¥": (NOUNS["иена"], None), "USD": (NOUNS["доллар"], None),
     "EUR": (NOUNS["евро"], None), "RUB": (NOUNS["рубль"], None), "GBP": (NOUNS["фунт"], None),
     "экз.": (NOUNS["экземпляр"], None), "с.": (NOUNS["страница"], None), "стр.": (NOUNS["страница"], None),
-    "т.": (NOUNS["том"], None),
+    "т.": (NOUNS["том"], None), "шт.": (NOUNS["штука"], None), "шт": (NOUNS["штука"], None),
 }
 CURRENCY_SIGNS = {"$": "доллар", "€": "евро", "£": "фунт", "₽": "рубль"}
 # A sum with two decimals is said in the currency and its hundredth (рублей пятьдесят копеек).  Written currency →

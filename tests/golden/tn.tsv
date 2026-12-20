@@ -220,9 +220,9 @@ $20	yirmi dolar
 1,5 m	bir virgül beş metre
 180 cm	yüz seksen santimetre
 37°	otuz yedi derece
-120 km/s	yüz yirmi kilometre saat
-90 km/sa	doksan kilometre saat
-5 m/s	beş metre saniye
+120 km/s	saniyede yüz yirmi kilometre
+90 km/sa	saatte doksan kilometre
+5 m/s	saniyede beş metre
 # --- time
 01:00	bir
 06:15	altı on beş
@@ -264,14 +264,14 @@ Saat 17.30 olmasın	Saat on yedi otuz olmasın
 2,5'a	iki buçuğa
 1,4'e kadar	bir virgül dörde kadar
 # ranges and scores: the numbers juxtaposed
-3-5 tane	üç beş tane
-68-69 yılları	altmış sekiz altmış dokuz yılları
+3-5 tane	üç ile beş tane
+68-69 yılları	altmış sekiz ile altmış dokuz yılları
 # numbers of three or more digits run together, so their range takes ile
 1870-1871	bin sekiz yüz yetmiş ile bin sekiz yüz yetmiş bir
 1914-1918 yılları arasında	bin dokuz yüz on dört ile bin dokuz yüz on sekiz yılları arasında
 1914-1918'de	bin dokuz yüz on dört ile bin dokuz yüz on sekizde
 1.000-2.000 kişi	bin ile iki bin kişi
-%30-40	yüzde otuz kırk
+%30-40	yüzde otuz ile kırk
 7.-8. sınıf	yedinci sekizinci sınıf
 6.85-7.28 bandında	altı seksen beş yedi yirmi sekiz bandında
 2-1 kazandı	iki bir kazandı
@@ -300,10 +300,10 @@ x-1	x-1
 e-posta	e-posta
 Galatasaray 2 - 1 Fenerbahçe	Galatasaray iki bir Fenerbahçe
 1990 - 2000 yılları	bin dokuz yüz doksan ile iki bin yılları
-Sayfa 10 - 15	Sayfa on on beş
+Sayfa 10 - 15	Sayfa on ile on beş
 Bölüm 3 - Sonuç	Bölüm üç - Sonuç
 İzmir - 3 kişi kurtarıldı	İzmir - üç kişi kurtarıldı
-Mesai 09.00 - 17.00 arası	Mesai 09.00 - 17.00 arası
+Mesai 09.00 - 17.00 arası	Mesai dokuz ile on yedi arası
 x - 1	x eksi bir
 2 - x	iki eksi x
 Fiyat 3.50 TL	Fiyat üç lira elli kuruş
@@ -367,3 +367,62 @@ Bizi 0212 123 45 67'den arayın.	Bizi sıfır iki yüz on iki yüz yirmi üç k�
 +90-532-123-45-67	artı doksan beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi
 0090 532 123 45 67	sıfır sıfır doksan beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi
 0532-123-45-67	sıfır beş yüz otuz iki yüz yirmi üç kırk beş altmış yedi
+# --- 1.0.6: a slash between numbers and between words
+25/5	yirmi beş bölü beş
+25 / 5	yirmi beş bölü beş
+Tansiyonunuz 12/8	Tansiyonunuz on iki sekiz
+Puanınız 4/5	Puanınız beş üzerinden dört
+Randevunuz 25/5 saat 10:00'da.	Randevunuz yirmi beş Mayıs saat onda.
+2024/2025 sezonu	iki bin yirmi dört iki bin yirmi beş sezonu
+250 TL/ay	ayda iki yüz elli Türk lirası
+300 TL/kişi	kişi başına üç yüz Türk lirası
+90 km/saat	saatte doksan kilometre
+5 mg/dL	beş mg/dL
+ve/veya	ve veya
+iade/değişim	iade, değişim
+Beşiktaş/İstanbul	Beşiktaş, İstanbul
+beşiktaş/istanbul	beşiktaş, istanbul
+AC/DC	a ce de ce
+a/b.txt	a/b.txt
+https://ornek.com/a/b	https://ornek.com/a/b
+# --- addresses
+No: 45/6	numara kırk beş taksim altı
+No: 97/D	numara doksan yedi de
+Atatürk Cad. No:12/4 Kat:3 D:5	Atatürk Caddesi numara on iki taksim dört, kat üç, daire beş
+284/3 Sokak	iki yüz seksen dört taksim üç Sokak
+C Blok	ce Blok
+# --- ranges, fractions, dates, times, money
+10-15 kişi	on ile on beş kişi
+1-15 Kasım	bir ile on beş Kasım
+Galatasaray 1 - 2 Fenerbahçe	Galatasaray bir iki Fenerbahçe
+1-2 yenildi	bir iki yenildi
+10:00–22:00 açığız	ondan yirmi ikiye açığız
+09:05-12:30	dokuz sıfır beşten on iki otuza
+09.00-12.00 saatleri arasında	dokuz ile on iki saatleri arasında
+½ kilo	yarım kilo
+2½ saat	iki buçuk saat
+¼'ü	dörtte biri
+2/3'ü	üçte ikisi
+2026-06-12	on iki Haziran iki bin yirmi altı
+2000-11-04'ten beri	dört Kasım iki binden beri
+01.11.2026 - 30.11.2026 arasında	bir Kasım iki bin yirmi altı ile otuz Kasım iki bin yirmi altı arasında
+son kullanma tarihi 08/29	son kullanma tarihi Ağustos iki bin yirmi dokuz
+Kargo 12/11 tarihinde teslim edildi.	Kargo on iki Kasım tarihinde teslim edildi.
+19 mayis	on dokuz mayıs
+Mağaza 22.00'de kapanıyor.	Mağaza yirmi ikide kapanıyor.
+12,00 TL	on iki Türk lirası
+0,50 TL	elli kuruş
+100 Mbps	yüz megabit
+# --- a suffix glued to a number; it must fit the spoken number
+saat 14.30da teslim	saat on dört otuzda teslim
+5te geliyorum	beşte geliyorum
+1990larda	bin dokuz yüz doksanlarda
+2nci kat	ikinci kat
+%50ye indirim	yüzde elliye indirim
+50 TLden	elli Türk lirasından
+5 kmde	beş kilometrede
+Daire 5a	Daire 5a
+12i	12i
+1st place	1st place
+5G ağı	5G ağı
+Sipariş numaranız 4872de	Sipariş numaranız 4872de

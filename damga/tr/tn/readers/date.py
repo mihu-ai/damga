@@ -36,4 +36,9 @@ class DateReader(Rule):
             pynutil.insert('month="') + month_name + pynutil.insert('"') + sp + year + pynini.closure(suffix, 0, 1),
             pynutil.insert('year="') + year_num + pynutil.insert('"') + suffix,
         )
-        return self.wrap(graph)
+        # Day and month alone (``12/11``, ``12.11``) are a date only before *tarih...* (``12/11 tarihinde`` → *on iki
+        # Kasım tarihinde*); otherwise ``3/4`` is a fraction and ``12.11`` two numbers.
+        tarih = (pynutil.insert('word="') + pynini.union("tarih", "Tarih") + pynini.closure(TR_LOWER)
+                 + pynutil.insert('"'))
+        day_month = self.wrap(day + sep + month_numeric) + pynini.accep(" ") + tarih
+        return pynini.union(self.wrap(graph), day_month).optimize()

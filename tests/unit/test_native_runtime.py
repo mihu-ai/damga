@@ -48,7 +48,7 @@ def test_tn_backends_agree():
 @native
 def test_native_custom_vocab_post_pass():
     n = InverseNormalizer(backend="native", custom_vocab={"mihu": "Mihu", "ets tur": "ETS Tur"})
-    assert n.normalize("mihu ile ets tur anlaştı, numara on iki") == "Mihu ile ETS Tur anlaştı, No: 12"
+    assert n.normalize("mihu ile ets tur anlaştı, numara on iki") == "Mihu ile ETS Tur anlaştı, numara 12"   # No: only after a street word
 
 
 @native

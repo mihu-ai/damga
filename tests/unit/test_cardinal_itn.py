@@ -11,9 +11,9 @@ CASES = [
     ("yüz bir", "101"),
     ("iki yüz on beş", "215"),
     ("dokuz yüz doksan dokuz", "999"),
-    ("bin", "1.000"),
-    ("bin bir", "1.001"),
-    ("iki bin yirmi altı", "2.026"),
+    ("bin", "1000"),
+    ("bin bir", "1001"),
+    ("iki bin yirmi altı", "2026"),
     ("yirmi beş bin", "25.000"),
     ("yirmi beş bin altı yüz", "25.600"),
     ("yüz bin", "100.000"),
@@ -55,7 +55,10 @@ def test_itn_style_options_default_unchanged():
     from damga import InverseNormalizer
 
     default = InverseNormalizer(use_cache=False)
-    assert default.normalize("iki bin yirmi dört seçimleri") == "2.024 seçimleri"
+    assert default.normalize("iki bin yirmi dört seçimleri") == "2024 seçimleri"      # TDK: a point from five digits
+    assert default.normalize("iki bin yüz kırk beş lira") == "2.145 TL"                # money keeps it (invoices, banks)
+    four = InverseNormalizer(use_cache=False, backend="pynini", group_four_digits=True)
+    assert four.normalize("iki bin yirmi dört seçimleri") == "2.024 seçimleri"
     assert default.normalize("beş milyon kişi") == "5.000.000 kişi"
     styled = InverseNormalizer(use_cache=False, backend="pynini", group_four_digits=False, scale_words=True)
     assert styled.normalize("iki bin yirmi dört seçimleri") == "2024 seçimleri"

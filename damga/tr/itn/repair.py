@@ -1,7 +1,10 @@
 """Spelling repair applied to ITN input before the grammars (pure Python, no pynini).
 
 Restores dropped diacritics (``yuz elli``) and splits glued number words (``yirmibeş``).  Only the closed vocabulary
-below is touched: a token is rewritten only when it folds to exactly one known word that is not itself another word.
+below is touched: a token is rewritten only when it folds to exactly one known word that is not itself another word,
+and only by restoring diacritics, never by removing or changing one (``Ön``, ``Kürüş``, ``Kaşım`` are place names,
+not ``on``, ``kuruş``, ``kasım``).  In a text that otherwise writes its diacritics, a diacritic-less word is restored
+only next to another number word or a digit (``Hendek alti Mahallesi`` keeps ``alti``; ``dokuz mayis`` → ``mayıs``).
 """
 from __future__ import annotations
 
@@ -67,6 +70,10 @@ for _w in sorted(_VOCAB):
         if _form.translate(_FOLD) != "beste":
             _FOLDED_SUFFIXED.setdefault(_form.translate(_FOLD), _form)
 
+_TR_LETTERS = set("çğıöşüÇĞİÖŞÜ")
+# A token ending a sentence: a capital after it starts the next one.
+_SENTENCE_END = re.compile(r"[.!?…:]['\")»]*$")
+
 _TOKEN = re.compile(r"^([^\wçğıöşüÇĞİÖŞÜ']*)([\wçğıöşüÇĞİÖŞÜ]+)([^\wçğıöşüÇĞİÖŞÜ]*)$")
 
 
@@ -77,6 +84,13 @@ def _lower(s: str) -> str:
 def _ascii_lower(s: str) -> str:
     """Lower-case for matching only: recognizers and all-caps text do not keep the i / ı distinction."""
     return s.replace("İ", "i").replace("I", "i").lower().translate(_FOLD)
+
+
+def _restores(src: str, word: str) -> bool:
+    """``word`` is ``src`` (lower-cased) with dropped diacritics put back: every letter is the same, the folded form
+    of ``word``'s letter, or i for ı (``yuz`` → ``yüz``); never another letter (``ön`` is not ``on``)."""
+    return len(src) == len(word) and all(
+        a == b or a == b.translate(_FOLD) or {a, b} == {"i", "ı"} for a, b in zip(src, word))
 
 
 def _segment(folded: str) -> list[str] | None:
@@ -99,27 +113,29 @@ def _match_case(src: str, out: str) -> str:
     if src.isupper() and len(src) > 1:
         return tr_upper(out)
     if src[:1].isupper():
-        return out[:1].upper() + out[1:]
+        return tr_upper(out[:1]) + out[1:]
     return out
 
 
-def repair_token(core: str) -> str:
+def _repair(core: str, split: bool = True) -> tuple[str, bool]:
+    """``(repaired token, whether a diacritic was restored)``; ``split=False`` keeps a glued token whole."""
     low = _lower(core)
     if low in _VOCAB or low in _AMBIGUOUS:
-        return core
+        return core, False
     folded = _ascii_lower(core)
     if folded in _NO_SPLIT:
-        return core
-    hit = _FOLDED.get(folded)
-    if hit is not None:
-        return _match_case(core, hit)
-    suffixed = _FOLDED_SUFFIXED.get(folded)
-    if suffixed is not None:
-        return _match_case(core, suffixed)
-    seg = _segment(folded)
-    if seg is not None:
-        return _match_case(core, " ".join(seg))
-    return core
+        return core, False
+    for hit in (_FOLDED.get(folded), _FOLDED_SUFFIXED.get(folded)):
+        if hit is not None and _restores(low, hit):
+            return _match_case(core, hit), True
+    seg = _segment(folded) if split else None
+    if seg is not None and _restores(low, "".join(seg)):
+        return _match_case(core, " ".join(seg)), low != "".join(seg)
+    return core, False
+
+
+def repair_token(core: str) -> str:
+    return _repair(core)[0]
 
 
 # Letter names that are not ordinary words.  ``ve``/``de``/``da``/``ne``/``se``/``te``/``me``/``ye``/``e`` and the
@@ -158,11 +174,45 @@ def _join_letter_names(tokens: list[str]) -> list[str]:
 
 def repair_spelling(text: str) -> str:
     """Return ``text`` with folded / glued number words restored and spelled-out letters joined; everything else is
-    left byte-identical."""
+    left byte-identical.
+
+    A capitalised glued token inside a sentence or before another name is a name (``İkiyüz Evler Mahallesi``,
+    ``Otuziki Evler Mahallesi``) and is not split."""
+    toks = text.split(" ")
+    matches = [_TOKEN.match(tok) for tok in toks]
+    ascii_text = not (_TR_LETTERS & set(text))
+    fixes: list[tuple[str, bool] | None] = []
+    for i, m in enumerate(matches):
+        if m is None:
+            fixes.append(None)
+            continue
+        core = m.group(2)
+        title = core[:1].isupper() and not core.isupper()
+        nxt_m = matches[i + 1] if i + 1 < len(toks) else None
+        nxt = nxt_m.group(2) if nxt_m is not None else ""
+        # inside a sentence, or before another capitalised word that is no number word or month (``Otuziki Evler``)
+        name = title and ((i > 0 and not _SENTENCE_END.search(toks[i - 1]))
+                          or (nxt[:1].isupper() and _lower(nxt) not in _VOCAB and _FOLDED.get(_ascii_lower(nxt)) is None))
+        fixes.append(_repair(core, split=not name))
+
+    def numeric(j: int) -> bool:
+        if j < 0 or j >= len(toks):
+            return False
+        if any(c.isdigit() for c in toks[j]):
+            return True
+        m, fix = matches[j], fixes[j]
+        word = fix[0] if fix is not None else (m.group(2) if m is not None else "")
+        return _lower(word.split(" ")[0]) in _VOCAB
+
     out = []
-    for tok in text.split(" "):
-        m = _TOKEN.match(tok)
-        out.append(tok if m is None else m.group(1) + repair_token(m.group(2)) + m.group(3))
+    for i, (tok, m, fix) in enumerate(zip(toks, matches, fixes)):
+        if m is None or fix is None:
+            out.append(tok)
+            continue
+        new, restored = fix
+        if restored and not (ascii_text or _TR_LETTERS & set(m.group(2)) or numeric(i - 1) or numeric(i + 1)):
+            new = m.group(2)
+        out.append(m.group(1) + new + m.group(3))
     return " ".join(_join_letter_names(out))
 
 

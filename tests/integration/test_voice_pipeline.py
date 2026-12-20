@@ -144,7 +144,7 @@ def test_real_recording_hypotheses(itn_shared):
     for hyp in PLATE_TURN:
         sn.update(hyp, is_final=False)
     final = sn.update(PLATE_TURN[-1], is_final=True).text
-    assert final == "Merhaba 34 de bence 1.023 plakalı aracınız hazır"
+    assert final == "Merhaba 34 de bence 1023 plakalı aracınız hazır"
     assert "ABC" not in final                                  # a recognizer error is not invented away
 
 
@@ -215,7 +215,7 @@ def test_concurrent_calls_share_normalizers_but_not_streaming_state(itn_shared, 
         a.update(ha, is_final=False)
         b.update(hb, is_final=False)
     assert a.update(PHONE_TURN[-1], is_final=True).text == "telefon numaram 0532 123 45 67"
-    assert b.update(PLATE_TURN[-1], is_final=True).text == "Merhaba 34 de bence 1.023 plakalı aracınız hazır"
+    assert b.update(PLATE_TURN[-1], is_final=True).text == "Merhaba 34 de bence 1023 plakalı aracınız hazır"
 
     texts = ["Kalan borcunuz 25.600 TL.", "Son ödeme tarihi 15.10.2026.", "Saat 14:30'da arayacağız."] * 20
     expected = [tn_shared.normalize(t) for t in texts]

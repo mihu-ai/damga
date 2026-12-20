@@ -36,7 +36,10 @@ def _inner(tolerant: bool) -> pynini.Fst:
     """Separator inside one group (``yirmi, üç``): a space, or with ``tolerant`` also recognizer punctuation."""
     if not tolerant:
         return drop_space
-    return pynini.union(drop_space, pynutil.add_weight(pynutil.delete(pynini.union(", ", ". ", "; ")), 0.05))
+    # A full stop inside a group costs more than a round group: TN ends each group with one (``sekiz yüz elli. İki yüz
+    # yirmi iki`` is 850 | 222, not 852 | 122).
+    return pynini.union(drop_space, pynutil.add_weight(pynutil.delete(pynini.union(", ", "; ")), 0.05),
+                        pynutil.add_weight(pynutil.delete(". "), ROUND + 1.0))
 
 
 def _glue() -> pynini.Fst:
@@ -117,7 +120,7 @@ class TelephoneReader(Rule):
         fmt11 = pynini.accep("0") + d + d + d + pynutil.insert(" ") + d + d + d + pynutil.insert(" ") + d + d + pynutil.insert(" ") + d + d
         fmt10 = d + d + d + pynutil.insert(" ") + d + d + d + pynutil.insert(" ") + d + d + pynutil.insert(" ") + d + d
         domestic = groups @ fmt11
-        intl = pynini.union(pynini.cross("artı doksan", "+90 "), pynini.cross("sıfır sıfır doksan", "+90 ")) + drop_space + (groups @ fmt10)
+        intl = pynini.union(pynini.cross("artı doksan", "+90 "), pynini.cross("sıfır sıfır doksan", "+90 ")) + pynutil.delete(pynini.closure(".", 0, 1)) + drop_space + (groups @ fmt10)
 
         # No anchor (no ``sıfır``, no ``+90``): clean spoken digits, or the 3-3-2-2 mobile layout; both start with 5.
         mobile = pynini.accep("5") + pynini.closure(d, 9, 9)
@@ -134,6 +137,10 @@ class TelephoneReader(Rule):
         # A case ending on the last group word: ``… on iki otuz dörtten`` -> ``0532 645 12 34'ten``.
         tail = pynini.union(*[pynini.cross(surface, f"{w}'{sfx}") for w in TAIL_WORDS
                               for surface, sfx in _forms(w, () if w in _BIG else None)])
+        # ``ona`` / ``onu`` / ``onun`` / ``onda`` after a number are the pronoun (*to him, her, it*), not ``10'a``:
+        # ``… yirmi iki otuz üç ona da mesaj gitsin`` keeps the 11-digit number and the word
+        pronouns = pynini.union("ona", "onu", "onun", "onda", "ondan", "onla", "onunla", "onlar")
+        tail = pynini.compose(pynini.difference(pynini.project(tail, "input"), pronouns), tail)
         split = SIGMA + pynini.accep(" ") + tail
         suffixed = pynini.compose(split, number + pynini.accep("'") + pynini.closure(TR_LOWER, 1))
         number = pynini.union(number, suffixed)

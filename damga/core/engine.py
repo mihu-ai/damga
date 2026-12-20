@@ -11,7 +11,7 @@ from typing import Any, Callable
 
 from .cache import default_cache_dir, far_path, grammar_fingerprint, load_far, save_far
 from .tokens import NormalizationResult
-from .unicode import TURKISH, Casing, preprocess, reattach_quotes, restore_case
+from .unicode import TURKISH, Casing, plain_quotes, preprocess, reattach_quotes, restore_case
 
 pynini: Any = None
 _fstrt: Any = None
@@ -283,10 +283,11 @@ class Engine:
             return NormalizationResult(text="", original=original, record="", changed=False)
         record = self.read(clean)
         if record is None:
-            return NormalizationResult(text=clean, original=original, notes=["read: no path"])
+            return NormalizationResult(text=self._spoken_quotes(clean), original=original, notes=["read: no path"])
         out = self.write_record(record)
         if out is None:
-            return NormalizationResult(text=clean, original=original, record=record, notes=["write: no path"])
+            return NormalizationResult(text=self._spoken_quotes(clean), original=original, record=record,
+                                       notes=["write: no path"])
         out = self.finish(text, clean, out)
         return NormalizationResult(
             text=out, original=original, record=record if self.diagnostics else None, changed=(out != clean)
@@ -335,4 +336,8 @@ class Engine:
             out = self.apply_vocab(out)
         if self.post_hook is not None:
             out = self.post_hook(out)
-        return out
+        return self._spoken_quotes(out)
+
+    def _spoken_quotes(self, text: str) -> str:
+        """TN output: plain quotes, no quote or bracket standing alone after a sentence end (``unicode.plain_quotes``)."""
+        return plain_quotes(text) if self.mode == "tn" else text

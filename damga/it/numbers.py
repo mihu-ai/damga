@@ -8,33 +8,10 @@ import pynini
 from pynini.lib import pynutil
 
 from ..core.rules import DIGIT, NONZERO_DIGIT, SIGMA
-from .lexicon import ORDINAL_UNITS, TEENS, TENS, UNITS, ZERO
+from .lexicon import ORDINAL_UNITS, UNITS, ZERO, say_below_thousand
 
-_UNIT = dict((d, w) for w, d in UNITS)
-_TEEN = dict((d, w) for w, d in TEENS)
-_TENS = dict((d, w) for w, d in TENS)
 _ORD_SMALL = dict((int(d), w) for w, d in ORDINAL_UNITS)
 _LETTER = pynini.union(*"abcdefghijklmnopqrstuvwxyzàèéìòù").optimize()
-
-
-def say_below_thousand(n: int) -> str:
-    """1..999 as one word, without the accent on a final tre (added by ``ACCENT``)."""
-    if n < 10:
-        return _UNIT[str(n)]
-    if n < 20:
-        return _TEEN[str(n)]
-    if n < 100:
-        tens, unit = divmod(n, 10)
-        word = _TENS[str(tens)]
-        if unit == 0:
-            return word
-        u = _UNIT[str(unit)]
-        return (word[:-1] if u[0] in "uo" else word) + u
-    hundreds, rest = divmod(n, 100)
-    head = "cento" if hundreds == 1 else _UNIT[str(hundreds)] + "cento"
-    if rest == 8:                       # centotto, but centoottanta
-        return head[:-1] + "otto"
-    return head + (say_below_thousand(rest) if rest else "")
 
 
 # tre at the end of a compound: ventitré, centotré, milletré (not tre alone, not tremila)

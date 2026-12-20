@@ -54,7 +54,7 @@ _ABBR_DATE = re.compile(r"\b(0?[1-9]|[12]\d|3[01])-(" + "|".join(_MONTH_ABBR) + 
 
 
 def _dash_date(m: re.Match) -> str:
-    day, month, year = [g for g in m.groups() if g is not None]
+    day, month, year = (g for g in m.groups() if g is not None)
     return f"{day}.{month}.{year}"
 # 25-ти, 5-и, 4-х (the case ending written after the digits): the ending says the number is oblique; "-х" after a
 # number above four is an ordinal (1990-х, 5-х классов).
@@ -69,15 +69,141 @@ def _short_span(m: re.Match) -> str:
     return f"{century}{first}{RANGE_DASH}{century}{second}" if int(second) > int(first) else m.group(0)
 
 
+# Address and shop abbreviations whose reading the next (or previous) word decides: г. Москва → город Москва (but
+# 2026 г. is a year), д. 12 → дом, кв. 45 → квартира (but 100 кв. м), 3 эт. → 3 этаж.  (written, reading); a capital
+# first letter stays.
+_ABBREVIATIONS = [(re.compile(p), r) for p, r in (
+    (r"(?<![\w.])(?<!\d )([гГ])\.\s*(?=[А-ЯЁ])", "город "),
+    (r"(?<![\w.])([дД])\.\s*(?=\d)", "дом "),
+    (r"(?<![\w.])([кК])в\.\s*(?=\d)", "квартира "),
+    (r"(?<![\w.])([кК])орп\.\s*(?=\d)", "корпус "),
+    (r"(?<![\w.])([оО])ф\.\s*(?=\d)", "офис "),
+    (r"(?<![\w.])([пП])ом\.\s*(?=\d)", "помещение "),
+    (r"(?<![\w.])([эЭ])т\.\s*(?=\d)", "этаж "),
+    (r"(?<=\d)()\s*эт\.(?!\w)", " этаж"),
+    (r"(?<![\w.])([пП])ос\.\s*(?=[А-ЯЁ])", "поселок "),
+    (r"(?<![\w.])([дД])ер\.\s*(?=[А-ЯЁ])", "деревня "),
+    (r"(?<![\w.])([пП])ер\.\s*(?=[А-ЯЁ])", "переулок "),
+    (r"(?<![\w.])([пП])росп\.\s*", "проспект "),
+    (r"(?<![\w-])([пП])р-т(?![\w-])\.?", "проспект"),
+    (r"(?<![\w.])([нН])аб\.\s*", "набережная "),
+    (r"(?<![\w.])([пП])л\.\s*(?=[А-ЯЁ])", "площадь "),
+    (r"(?<![\w.])([оО])бл\.", "область"),
+    (r"(?<![\w-])([рР])-н(?![\w-])", "район"),
+    (r"(?<![\w.])([мМ])кр\.\s*", "микрорайон "),
+    (r"(?<![\w-])([мМ])кр-н(?![\w-])", "микрорайон"),
+    (r"(?<![\w-])([бБ])-р(?![\w-])", "бульвар"),
+    (r"(?<=\d)()\s+шт\b\.?", " шт."),
+)]
+# строение only after a house number (стр. 25 alone is a page)
+_BUILDING = re.compile(r"((?:дом|корпус)\s*\d+[а-яА-Я]?(?:/\d+)?,?\s*)стр\.\s*(?=\d)")
+
+
+# The form after a preposition: в г. Казань → в городе Казань, из г. Москва → из города Москва.
+_CASED = {"город": ("города", "городу", "городе"), "дом": ("дома", "дому", "доме"),
+          "квартира": ("квартиры", "квартире", "квартире"), "корпус": ("корпуса", "корпусу", "корпусе"),
+          "офис": ("офиса", "офису", "офисе"), "поселок": ("поселка", "поселку", "поселке"),
+          "деревня": ("деревни", "деревне", "деревне"), "переулок": ("переулка", "переулку", "переулке"),
+          "микрорайон": ("микрорайона", "микрорайону", "микрорайоне"),
+          "помещение": ("помещения", "помещению", "помещении")}
+_PREV_WORD = re.compile(r"(?:^|\s)(\w+)\s+$")
+
+
+def _cased_reading(reading: str, before: str) -> str:
+    word = reading.strip()
+    forms = _CASED.get(word)
+    prev = _PREV_WORD.search(before)
+    if not forms or not prev:
+        return reading
+    case = _PREP_CASE.get(prev.group(1).lower(), "")
+    if prev.group(1).lower() in ("в", "во", "на", "о", "об", "при"):
+        case = "prep"
+    form = {"gen": forms[0], "dat": forms[1], "prep": forms[2]}.get(case)
+    return reading.replace(word, form) if form else reading
+
+
+def expand_abbreviations(text: str) -> str:
+    def sub(reading: str):
+        def one(m: re.Match) -> str:
+            first = m.group(1)
+            out = _cased_reading(reading, m.string[:m.start()])
+            if first and first.isupper():
+                out = out[:1].upper() + out[1:]
+            rest = m.string[m.end():]
+            # the point served both the abbreviation and the end of the sentence: it stays as the full stop
+            if m.group(0).rstrip().endswith(".") and not out.endswith(".") and (not rest.strip() or re.match(r"\s+[А-ЯЁA-Z]", rest)):
+                out = out.rstrip() + "." + (" " if out.endswith(" ") else "")
+            return out
+        return one
+    for pattern, reading in _ABBREVIATIONS:
+        text = pattern.sub(sub(reading), text)
+    return _BUILDING.sub(r"\1строение ", text)
+
+
+# 01.11 / 01.11. (a day and a month, no year) → 1 ноября, read as a date; both fields two digits, not after "в"
+# (в 10.11 can be a time) and not part of a longer number (01.11.2026, 1.11,5).
+_DAY_MONTH = re.compile(r"(?<![\d.,:])(?<!\b[вВ] )(?<!\bво )(0[1-9]|[12]\d|3[01])\.(0[1-9]|1[0-2])(\.?)(?![.,]?\d)")
+
+
+def _day_month(m: re.Match) -> str:
+    day, month, point = m.groups()
+    rest = m.string[m.end():]
+    end = "." if point and (not rest.strip() or re.match(r"\s+[А-ЯЁA-Z]", rest)) else ""
+    return f"{int(day)} {MONTHS_GEN[int(month) - 1]}{end}"
+
+
+# A number before a floor, an entrance, a class (3 этаж, на 3 этаже, со 2 подъезда) is an ordinal: третий этаж, на
+# третьем этаже, со второго подъезда.  The noun's form gives the case; the genitive singular only after a
+# preposition that governs it (3 этажа alone is three floors).
+_ORDINAL_STEMS = ("этаж", "подъезд", "класс", "курс", "микрорайон", "квартал", "терминал", "век")
+_ORDINAL_ENDINGS = {"": "ый", "а": "го", "у": "му", "ом": "ым", "е": "м"}
+# The prepositions each form of the noun can follow (any other preposition before it: the text is left as it is).
+_ORDINAL_PREPS = {
+    "": ("на", "в", "во", "за", "через", "по", "про"),
+    "а": ("до", "с", "со", "от", "у", "около", "после", "для", "из", "без", "возле", "кроме"),
+    "у": ("к", "ко", "по"),
+    "ом": ("с", "со", "под", "над", "перед", "за", "между"),
+    "е": ("на", "в", "во", "о", "об", "при"),
+}
+_ALL_PREPS = {w for words in PREPOSITIONS.values() for w in words} | {"о", "об", "обо", "при"}
+_ORDINAL_NOUN = re.compile(r"(?<![\d.,:\-\ue100-\ue1ff])(?<!\d )(?:([^\W\d_]+) )?(\d{1,3}) (" + "|".join(_ORDINAL_STEMS)
+                           + r")(а|у|ом|е|)(?![\w-])")
+
+
+def _ordinal_noun(m: re.Match) -> str:
+    prev, number, stem, ending = m.groups()
+    p = (prev or "").lower()
+    if p in _ALL_PREPS:
+        if p not in _ORDINAL_PREPS[ending]:
+            return m.group(0)
+    elif ending == "а":                                      # 3 этажа: three floors
+        return m.group(0)
+    head = f"{prev} " if prev else ""
+    return f"{head}{number}-{_ORDINAL_ENDINGS[ending]} {stem}{ending}"
+
+
+# "по" with a sum: по тысяче двести рублей (the dative of тысяча; the rest of the number stays accusative).
+_PO_THOUSAND = re.compile(r"\b([Пп]о) (одну )?тысячу\b")
+
+
+def _po_thousand(text: str) -> str:
+    return _PO_THOUSAND.sub(lambda m: f"{m.group(1)} {'одной ' if m.group(2) else ''}тысяче", text)
+
 _MASCULINE_A = {"мужчина", "мужчины", "папа", "дедушка", "юноша", "дядя", "судья", "коллега", "слуга", "староста"}
 
 
-def _gender(number: str, following: str) -> str:
+def _gender(number: str, following: str, case: str = "") -> str:
     """The gender of the noun after a number ending in 1 or 2 (not 11, 12), from the noun's ending: 21 тонна,
-    1 окно, 2 тонны (genitive singular -ы/-и is feminine; masculine and neuter take -а/-я)."""
+    1 окно, 2 тонны (genitive singular -ы/-и is feminine; masculine and neuter take -а/-я).  In an oblique case the
+    noun's ending is that case's: до 21 часа (masculine genitive -а), до 21 тонны, к 1 неделе, на 1 неделю, с 1 тонной."""
     if following in _NOT_NOUNS:
         return ""
     last, last2 = number[-1], number[-2:]
+    if last == "1" and last2 != "11" and case in ("gen", "dat", "acc", "ins", "prep"):
+        feminine = {"gen": ("ы", "и"), "dat": ("е",), "acc": ("у", "ю"), "ins": ("ой", "ою"), "prep": ()}
+        if following.endswith(feminine[case]) and following not in _MASCULINE_A:
+            return GENDER_MARKS["f"]
+        return ""
     if last == "1" and last2 != "11":
         if following.endswith(("а", "я")) and following not in _MASCULINE_A:
             return GENDER_MARKS["f"]
@@ -91,9 +217,12 @@ def _gender(number: str, following: str) -> str:
 def mark_context(text: str) -> str:
     """Put a case mark before a number a preposition governs and a gender mark before a number whose noun is
     feminine or neuter; the grammars read the marks, a mark nothing reads makes the engine retry without them."""
+    text = expand_abbreviations(text)
     text = _ISO.sub(r"\3.\2.\1", text)
     text = _DASH_DATE.sub(_dash_date, text)
     text = _ABBR_DATE.sub(lambda m: f"{m.group(1)}.{_MONTH_ABBR[m.group(2).lower()]:02d}.{m.group(3)}", text)
+    text = _DAY_MONTH.sub(_day_month, text)
+    text = _ORDINAL_NOUN.sub(_ordinal_noun, text)
     text = _SHORT_SPAN.sub(_short_span, text)
     text = _FROM_RANGE.sub(r"\1 " + RANGE_TO + " ", text)
     text = _SPACED_RANGE.sub(r"\1" + RANGE_DASH, text)
@@ -122,6 +251,12 @@ def mark_context(text: str) -> str:
                         break
                     case = noun_case
                     break
+        if nxt and word in ("с", "со", "по") and re.search(r"(?<!1)1$", digits.replace(" ", "")):
+            # с 1 тонной (instrumental), по 1 рублю / по 1 тонне (dative): the singular noun shows the case
+            if word != "по" and nxt.group(1).endswith(("ой", "ою", "ом", "ем")):
+                case = "ins"
+            elif word == "по" and nxt.group(1).endswith(("у", "ю", "е")):
+                case = "dat"
         if (word in ("в", "во") and _DIST.match(re.sub(r"^[,.]\d+", "", rest).lstrip())
                 and not text[:m.start()].rstrip()[:-1].rstrip().endswith("расстоянии")):
             case = "prep"                                    # в 26,5 км к юго-востоку: a distance, prepositional
@@ -130,7 +265,7 @@ def mark_context(text: str) -> str:
         mark = CASE_MARKS[case] if case else ""
         if not currency and not re.match(r"[,.]\d|-", rest):
             if nxt:
-                mark += _gender(digits.replace(" ", ""), nxt.group(1))
+                mark += _gender(digits.replace(" ", ""), nxt.group(1), "acc" if case == "v" else case)
         out.append(text[pos:m.start()] + sign + mark + currency + digits)
         pos = m.end()
         last_case, last_end = case, m.end()
@@ -194,6 +329,7 @@ class TextNormalizer(Readings):
             lowercase=lowercase,
             diagnostics=diagnostics,
             pre_hook=mark_context,
+            post_hook=_po_thousand,
             compiled_dir=HERE / "compiled",
             default_config=(cats == ALL_CATEGORIES),
             backend=backend,
@@ -234,8 +370,8 @@ class TextNormalizer(Readings):
             leaked = _LEAKED.findall(spoken)
             if not leaked:
                 out = engine.finish(text, clean, spoken)
-                return NormalizationResult(text=out, original=text, record=record if engine.diagnostics else None,
-                                           changed=out != text)
+                return NormalizationResult(text=out, original=text,
+                                           record=record if engine.diagnostics else None, changed=out != text)
             for piece in leaked:
                 clean = clean.replace(piece, piece.translate(_UNMARK))
         return engine.normalize(text)

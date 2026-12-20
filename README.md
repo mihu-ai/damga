@@ -102,7 +102,7 @@ Options (all keyword arguments, all optional):
 | `custom_vocab={"e te es tur": "ETS Tur"}` | your own spoken → written terms (take precedence) |
 | `cache_dir=...` / `use_cache=False` | where compiled grammars (FAR) are stored (default `~/.cache/damga`, override with `DAMGA_CACHE_DIR`) |
 | `group_thousands=False` | write `25600` instead of `25.600` |
-| `group_four_digits=False` | ITN: no thousands dot in four-digit numbers (`2024 seçimleri`, `1500 kişi`); five digits and more keep it (needs pynini) |
+| `group_four_digits=True \| False` | ITN: a thousands point in every four-digit number (`1.500 kişi`) or in none (`1500 TL`); by default only five digits and more get one (`1500 kişi`, `12.500`), except amounts of money (`2.145 TL`) (needs pynini) |
 | `scale_words=True` | ITN: round millions and up keep their scale word (`beş milyon` → `5 milyon`, `elli altı milyar` → `56 milyar`) instead of `5.000.000` (needs pynini) |
 | `preserve_case=False` | drop the recognizer's casing on untouched words (the grammar's own casing — brands — stays) |
 | `diagnostics=True` | `normalize_with_details()` keeps the intermediate record |

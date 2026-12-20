@@ -4,6 +4,40 @@ All notable changes to this project are documented here.  The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.6] — 2026-12-20
+
+Written → spoken (TN) now reads many forms it used to leave in digits.  Two defaults change, see *Changed*.
+
+### Changed
+- Turkish ITN: a four-digit number has no thousands point by default (`bin dokuz yüz doksan` → `1990`, was `1.990`);
+  five digits and more keep it (`12.500`), and so do amounts of money (`2.145 TL`).  `group_four_digits=True` gives the
+  old output.
+- Turkish TN: a rising range is read with *ile* (`10-15 kişi` → *on ile on beş kişi*, was *on on beş kişi*); the old
+  reading is still offered with `variants=True`.  Scores (`3-1`, `1-2 yenildi`) keep two numbers.
+- Turkish ITN: `numara` alone stays a word (`masa numarası 27`); it is `No:` after a street word or with a flat or door.
+- Turkish TN: address abbreviations are said in their inflected form (`Atatürk Cad.` → *Atatürk Caddesi*).
+- TN, all languages: typographic quotes come out as plain ones (`« oui »` → `"oui"`).
+
+### Added (Turkish TN)
+- Slashes: `25/5` → *yirmi beş bölü beş*, `tansiyonunuz 12/8` → *on iki sekiz*, `puanınız 4/5` → *beş üzerinden dört*,
+  `randevunuz 25/5` → *yirmi beş Mayıs*, `250 TL/ay` → *ayda iki yüz elli Türk lirası*, `90 km/saat` → *saatte doksan
+  kilometre*, `ve/veya` → *ve veya*, `iade/değişim` → a pause.  `mg/dL`, web addresses and file paths keep the slash.
+- Addresses: `No: 45/6` → *numara kırk beş taksim altı*, `No: 97/D`, `284/3 Sokak`, `C Blok`, `Kat:3 D:5`.
+- A suffix glued to a number: `saat 14.30da`, `%50ye`, `1990larda`, `50 TLden`, `2nci`.  It must fit the spoken number, so
+  `5G`, `12i` and `Daire 5a` stay as they are.
+- Time ranges (`10:00–22:00` → *ondan yirmi ikiye*), ISO dates and date ranges, month and year (`08/2029`), a day and month
+  before *tarih…*, month names without diacritics, `22.00'de`, the signs `½ ¼ ¾`, fractions with an ending (`2/3'ü`),
+  zero kuruş (`12,00 TL`) and amounts under one lira (`0,50 TL` → *elli kuruş*), `kbps` / `Mbps` / `Gbps`.
+
+### Fixed
+- Turkish ITN: a case ending on a house number (`No: 17'de`), a flat or door letter (`No: 12/4`, `No: 97/D`), an amount with
+  a case ending (`199,99 TL'ye`, `75 TL'ye`), a split month ending (`on iki ekim de` → `12 Ekim'de`), a decimal partly in
+  digits (`otuz dört virgül 20` → `34,20`), a time with an ending and no *saat* (`15:45'te`), *ona* / *onu* after a phone
+  number, and names that only look like number words (`Kürüş Mahallesi`).
+- Russian TN: address and shop abbreviations, ordinals before a floor or an entrance, the gender of *один* in an oblique
+  case, a day and month without a year.  Russian ITN: `в девять сорок пять` → `в 9:45`, *с половиной* before a percentage.
+- Spanish and Italian ITN: numbers half in digits (`12 mil quinientos` → `12.500`, `12 mila 500` → `12.500`).
+
 ## [1.0.5] — 2026-10-24
 
 ### Changed

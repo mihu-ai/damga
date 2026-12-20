@@ -66,3 +66,18 @@ def test_repair_suffix_does_not_touch_real_words(text):
 ])
 def test_repair_joins_spelled_letters(src, expected):
     assert repair_spelling(src) == expected
+
+
+@pytest.mark.parametrize("src,expected", [
+    ("İkiyüz kişi geldi.", "İki yüz kişi geldi."),      # Turkish capital İ, not I
+    ("Geldi. Onbeş kişi", "Geldi. On beş kişi"),
+    ("bes buçuk lira", "beş buçuk lira"),
+    ("altmiş", "altmış"),
+    # a different letter is no dropped diacritic; a lone folded word in a text with diacritics; names
+    ("Ön Cebeci", "Ön Cebeci"),
+    ("Kürüş Mahallesi", "Kürüş Mahallesi"),
+    ("Hendek alti Mahallesi Çamlık Sokak", "Hendek alti Mahallesi Çamlık Sokak"),
+    ("Otuziki Evler Mahallesi", "Otuziki Evler Mahallesi"),
+])
+def test_repair_keeps_names(src, expected):
+    assert repair_spelling(src) == expected

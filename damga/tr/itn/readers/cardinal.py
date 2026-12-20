@@ -110,12 +110,13 @@ class CardinalReader(Rule):
         return self.wrap(final)
 
     @staticmethod
-    def with_suffix(graph: pynini.Fst, anywhere: bool = False) -> pynini.Fst:
+    def with_suffix(graph: pynini.Fst, anywhere: bool = False, keep_apostrophe: bool = False) -> pynini.Fst:
         """``graph`` with a suffix on its last word: ``yirmi altıda`` → ``26" suffix="da``; the caller closes the quote.
 
         The suffix is split off on the input side behind an apostrophe, which ``graph``'s input never contains.
         After another number word every inflection counts; a single word takes only the case endings (decade words
         also the plural and ``-li``).  ``anywhere`` (after ``yüzde``) accepts every inflection on every word.
+        ``keep_apostrophe`` writes the suffix after an apostrophe in the same field instead (``3470'e``).
         """
         def cross(pairs_by_word):
             return pynini.union(*[pynini.cross(surface, f"{w}'{s}") for w, pairs in pairs_by_word for surface, s in pairs])
@@ -128,5 +129,5 @@ class CardinalReader(Rule):
             bare = cross([(w, _forms(w, _DECADE_KINDS if w in ties else ("genitive",) if w in _GENITIVE_ALONE else ()))
                           for w in TAIL_WORDS if w not in NO_BARE_SUFFIX])
         split = pynini.union(SIGMA + pynini.accep(" ") + tail, bare)
-        read = graph + pynini.cross("'", '" suffix="') + pynini.closure(TR_LOWER, 1)
+        read = graph + (pynini.accep("'") if keep_apostrophe else pynini.cross("'", '" suffix="')) + pynini.closure(TR_LOWER, 1)
         return pynini.compose(split, read).optimize()

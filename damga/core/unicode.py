@@ -128,3 +128,46 @@ def reattach_quotes(source: str, output: str) -> str:
             nxt = nxt.lstrip(" ")
         res += nxt
     return res
+
+
+_SP = "[ \t   ]"
+_ANY_QUOTE = re.compile("[«»‹›„“”]")
+# A closing quote or bracket the writer left after a sentence end with a space before it (French typography:
+# "oui. »"); it belongs to that sentence. Only when nothing but space or the end of the text follows it.
+_END_CLOSERS = re.compile(r"([.!?…])" + _SP + r"+([\"')\]]+)(?=\s|$)")
+
+
+def _plain_pair(text: str, left: str, right: str, plain: str) -> str:
+    """``left``/``right`` guillemets -> ``plain``, without the spaces inside the quotation (``« oui »`` -> ``"oui"``).
+    The first one of the pair in the text tells the convention: ``«…»`` (French, Italian, Spanish) or ``»…«``
+    (German); a lone right one closes a quotation opened in an earlier sentence."""
+    if left not in text and right not in text:
+        return text
+    li, ri = text.find(left), text.find(right)
+    opener, closer = (right, left) if (li >= 0 and ri >= 0 and ri < li) else (left, right)
+    text = re.sub(re.escape(opener) + _SP + "*", plain, text)
+    return re.sub(_SP + "*" + re.escape(closer), plain, text)
+
+
+def plain_quotes(text: str) -> str:
+    """Spoken-form quotes for the TTS input: typographic quotation marks become plain ``"`` / ``'`` (« » „ “ ” ->
+    ``"``, ‹ › -> ``'``), the spaces French typography puts inside them go, and a closing quote or bracket standing
+    after a sentence end with a space is attached to that sentence (``oui. »`` -> ``oui."``) so it is not read as a
+    sentence of its own.  Apostrophes inside words (``l'homme``, ``Ankara'da``) are untouched."""
+    if _ANY_QUOTE.search(text):
+        text = _plain_pair(text, "«", "»", '"')
+        text = _plain_pair(text, "‹", "›", "'")
+        german = "„" in text
+        text = re.sub("„" + _SP + "*", '"', text)
+        text = re.sub(_SP + "*”", '"', text)
+        text = re.sub(_SP + "*“", '"', text) if german else re.sub("“" + _SP + "*", '"', text)
+
+    def attach(m: re.Match[str]) -> str:
+        closers = m.group(2)
+        if closers[0] == '"':
+            before = text.count('"', 0, m.start(2))
+            if before % 2 == 0 and m.end(2) < len(text.rstrip()):   # an even count: this quote opens a quotation
+                return m.group(0)
+        return m.group(1) + closers
+
+    return _END_CLOSERS.sub(attach, text)
